@@ -2,12 +2,6 @@
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>反射ガイド</title>
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
-<meta name="apple-mobile-web-app-title" content="反射ガイド">
-<meta name="theme-color" content="#000000">
-
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;font-family:system-ui,"Hiragino Sans",sans-serif;color-scheme:dark;-webkit-user-select:none;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -21,7 +15,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #ehead{position:fixed;left:0;right:0;top:0;display:none;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);background:#131313;border-bottom:1px solid #2a2a2a}
 #ehead .in{position:relative;height:50px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:17px}
 #done{position:absolute;left:14px;top:0;height:50px;background:none;border:0;color:#0a84ff;font-size:17px;font-family:inherit;padding:0}
-#ebar{position:fixed;left:0;right:0;bottom:0;display:none;box-sizing:border-box;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#131313;border-top:1px solid #2a2a2a;align-items:center;justify-content:space-between}
+#ebar{position:fixed;left:0;right:0;bottom:0;display:none;box-sizing:border-box;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:#131313;border-top:1px solid #2a2a2a;flex-direction:column;gap:4px}.er{display:flex;width:100%;align-items:center;justify-content:space-between}.ib.off{opacity:.3}.ib.txt{color:#ff453a;font-size:16px;font-family:inherit;align-items:center}
 #ebar .snap{display:flex;align-items:center;gap:12px;color:#0a84ff;font-size:17px}
 .sw{width:51px;height:31px;border-radius:16px;background:#3a3a3c;position:relative;transition:background .15s}
 .sw i{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 2px 4px rgba(0,0,0,.4)}
@@ -33,21 +27,28 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <div id="hint">下の「🖼 画像」を押して、スクショを選んでください</div>
 <div id="bar">
 <div class="row"><label class="b big">🖼 画像<input id="file" type="file" accept="image/*" hidden></label>
-<button class="b" id="minus">−</button><button class="b" id="plus">+</button><span id="cnt"></span></div>
+<button class="b" id="minus">−</button><button class="b" id="plus">+</button><span id="cnt"></span><button class="b" id="gh" aria-label="ガイドを一時的に隠す">👁</button></div>
 <div class="row"><button class="b s" id="s0">1</button><button class="b s" id="s1">2</button><button class="b s" id="s2">3</button><button class="b s" id="s3">4</button><button class="b s w2" id="blk">🧱 ブロック</button><button class="b s w2" id="edit">✏️ 編集</button></div>
 </div>
 <div id="ehead"><div class="in"><button id="done">完了</button>編集</div></div>
-<div id="ebar">
+<div id="ebar"><div class="er">
 <div class="snap">スナップ<div class="sw on" id="snapsw"><i></i></div></div>
 <button class="ib" id="nextb" aria-label="次のブロック"><svg viewBox="0 0 24 24"><path d="M1.5 12h11M9 8l4 4-4 4"/><rect x="15.5" y="6" width="7" height="12" rx="1"/></svg></button>
 <button class="ib" id="addb" aria-label="追加"><svg viewBox="0 0 24 24"><path d="M12 3.5v17M3.5 12h17"/></svg></button>
 <button class="ib" id="delb" aria-label="削除"><svg viewBox="0 0 24 24"><path d="M8.5 5h11.5a1.8 1.8 0 0 1 1.8 1.8v10.4a1.8 1.8 0 0 1-1.8 1.8H8.5L2.2 12z"/><path d="M12.5 9.5l6 5M18.5 9.5l-6 5"/></svg></button>
 </div>
+<div class="er">
+<button class="ib off" id="undob" aria-label="元に戻す"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg></button>
+<button class="ib off" id="redob" aria-label="やり直し"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg></button>
+<button class="ib txt" id="clrb" aria-label="すべてのブロックを削除">すべて削除</button>
+</div>
+</div>
 <script>
 const cv=document.getElementById('c'),ctx=cv.getContext('2d'),dpr=devicePixelRatio||1,$=id=>document.getElementById(id);
 const SW=1170,SH=2532;
 let img=null,W=0,H=0,box={x:0,y:0,w:1,h:1},k=1;
-let F={l:52.5/SW,t:483.5/SH,r:1116.5/SW,b:1689.5/SH},ball={x:.2,y:.62},n=4,dir=null,start=null,cur=null,moved=false;
+let F={l:56/1206,t:510/2622,r:1146/1206,b:1752/2622},ball={x:.2,y:.62},n=4,dir=null,start=null,cur=null,moved=false;
+let hideGuide=false,undoS=[],redoS=[],dragBefore=null;
 let slots=[null,null,null,null],blocks=[],useBlocks=false,editMode=false,sel=null,snapOn=true,userEdited=false;
 try{n=JSON.parse(localStorage.getItem('rg3')||'{}').n||4}catch(e){}
 const save=()=>{try{localStorage.setItem('rg3',JSON.stringify({n}))}catch(e){}};
@@ -128,11 +129,11 @@ function draw(){
   if(img&&(useBlocks||editMode)){ctx.lineJoin='miter';blocks.forEach(b=>{const c=bC(b),h=BLOCK_S/2*k;
     ctx.strokeStyle='rgb(0,255,0)';ctx.lineWidth=Math.max(2,(b===sel&&editMode?7:5)*k);ctx.strokeRect(c.x-h,c.y-h,2*h,2*h)})}
   const g=legs();ctx.lineCap='round';ctx.lineJoin='round';
-  if(g&&g.length>1&&dir){
-    const rl=redLine(g[0]);ctx.strokeStyle='#e9040b';ctx.lineWidth=Math.max(2,5.5*k);ctx.beginPath();ctx.moveTo(rl[0].x,rl[0].y);ctx.lineTo(rl[1].x,rl[1].y);ctx.stroke();
+  if(g&&g.length>1&&dir&&!hideGuide){
+    const rl=redLine(g[0]);ctx.strokeStyle='#e9040b';ctx.lineWidth=Math.max(3,9.7*k);ctx.beginPath();ctx.moveTo(rl[0].x,rl[0].y);ctx.lineTo(rl[1].x,rl[1].y);ctx.stroke();
     for(let i=2;i<g.length;i++){const j=i-1,nn=Math.min(n,12),t=nn>1?Math.min(1,(j-1)/(nn-1)):0,y=j>12?Math.min(.6,(j-12)*.07):0;
       ctx.strokeStyle='rgb('+Math.round(159+96*t)+','+Math.round((198+57*t)*(1-y)+240*y)+','+Math.round(255*(1-y)+140*y)+')';
-      ctx.lineWidth=Math.max(2,5.5*k);ctx.beginPath();ctx.moveTo(g[i-1].x,g[i-1].y);ctx.lineTo(g[i].x,g[i].y);ctx.stroke()}
+      ctx.lineWidth=Math.max(3,9.7*k);ctx.beginPath();ctx.moveTo(g[i-1].x,g[i-1].y);ctx.lineTo(g[i].x,g[i].y);ctx.stroke()}
     ctx.strokeStyle='#30dcea';ctx.lineWidth=Math.max(2,6*k);
     for(let i=1;i<g.length;i++){hex(g[i].x,g[i].y,51*k);ctx.stroke()}
   }
@@ -155,7 +156,7 @@ cv.addEventListener('pointerdown',e=>{
     const c=sel&&bC(sel);
     if(sel&&(blockAt(start)===sel||inHandle(start,c.x,c.y,false))){dragKind='block'}
     else{const b=blockAt(start);sel=b;if(b)dragKind='block'}
-    if(dragKind==='block'){const ip=toImg(start);off={x:ip.x-sel.cx,y:ip.y-sel.cy}}
+    if(dragKind==='block'){const ip=toImg(start);off={x:ip.x-sel.cx,y:ip.y-sel.cy};dragBefore=snapBlocks()}
     draw();return;
   }
   const bp=px(ball);
@@ -168,7 +169,7 @@ cv.addEventListener('pointermove',e=>{
   else if(dragKind==='aim'&&moved&&m>8)dir={x:dx/m,y:dy/m};
   draw();
 });
-const up=()=>{start=null;cur=null;dragKind=null;draw()};
+const up=()=>{if(dragBefore&&snapBlocks()!==dragBefore){undoS.push(dragBefore);if(undoS.length>100)undoS.shift();redoS=[];updHist()}dragBefore=null;start=null;cur=null;dragKind=null;draw()};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 // ---- 編集画面
 function setEdit(v){editMode=v;if(v)useBlocks=true;
@@ -178,12 +179,20 @@ $('edit').onclick=()=>{if(img)setEdit(true)};
 $('done').onclick=()=>setEdit(false);
 $('blk').onclick=()=>{useBlocks=!useBlocks;$('blk').classList.toggle('on',useBlocks);draw()};
 $('snapsw').onclick=()=>{snapOn=!snapOn;$('snapsw').classList.toggle('on',snapOn)};
-$('addb').onclick=()=>{if(!img)return;const nb={cx:(F.l+F.r)/2*img.width,cy:(F.t+F.b)/2*img.height,type:'M'};
+const snapBlocks=()=>JSON.stringify(blocks.map(b=>({cx:b.cx,cy:b.cy,type:b.type})));
+function updHist(){$('undob').classList.toggle('off',!undoS.length);$('redob').classList.toggle('off',!redoS.length)}
+function pushHist(){undoS.push(snapBlocks());if(undoS.length>100)undoS.shift();redoS=[];updHist()}
+function histReset(){undoS=[];redoS=[];dragBefore=null;updHist()}
+$('undob').onclick=()=>{if(!undoS.length)return;redoS.push(snapBlocks());blocks=JSON.parse(undoS.pop());sel=null;updHist();draw()};
+$('redob').onclick=()=>{if(!redoS.length)return;undoS.push(snapBlocks());blocks=JSON.parse(redoS.pop());sel=null;updHist();draw()};
+$('clrb').onclick=()=>{if(!blocks.length)return;pushHist();blocks=[];sel=null;userEdited=true;draw()};
+$('addb').onclick=()=>{if(!img)return;pushHist();const nb={cx:(F.l+F.r)/2*img.width,cy:(F.t+F.b)/2*img.height,type:'M'};
   if(snapOn){const c=snapPos({x:nb.cx,y:nb.cy},nb);nb.cx=c.x;nb.cy=c.y}blocks.push(nb);sel=nb;userEdited=true;draw()};
-$('delb').onclick=()=>{if(sel){blocks=blocks.filter(b=>b!==sel);sel=null;userEdited=true;draw()}};
+$('delb').onclick=()=>{if(sel){pushHist();blocks=blocks.filter(b=>b!==sel);sel=null;userEdited=true;draw()}};
 $('nextb').onclick=()=>{if(!blocks.length)return;const i=blocks.indexOf(sel);sel=blocks[(i+1)%blocks.length];draw()};
 function updSlots(){for(let i=0;i<4;i++)$('s'+i).classList.toggle('off',!slots[i])}
 for(let i=0;i<4;i++)$('s'+i).onclick=()=>{if(slots[i]){ball={x:slots[i].x,y:slots[i].y};draw()}};
+$('gh').onclick=()=>{hideGuide=!hideGuide;$('gh').classList.toggle('on',hideGuide);draw()};
 $('minus').onclick=()=>{n=Math.max(1,n-1);save();draw()};
 $('plus').onclick=()=>{n=Math.min(20,n+1);save();draw()};
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();
@@ -345,9 +354,9 @@ function autoField(i){
   let pt=null;
   if(d)for(let y=Math.floor(h*.55);y<h*.9&&pt===null;y++){let m=0;for(let xx=0;xx<w;xx++){const o=(y*w+xx)*4,r=d[o],g=d[o+1],b=d[o+2];if(r>200&&g>120&&g<215&&b<90)m++}if(m/w>.5)pt=y/sc}
   if(pt===null)pt=i.height*1760/SH;
-  F={l:52.5*u/i.width,r:1116.5*u/i.width,t:(pt-1276.5*u)/i.height,b:(pt-70.5*u)/i.height};
+  F={l:56/1206,r:1146/1206,t:(pt-1307*ku)/i.height,b:(pt-65*ku)/i.height};
   ball={x:230*u/i.width,y:(pt-145*u)/i.height};
-  slots=[null,null,null,null];blocks=[];sel=null;userEdited=false;
+  slots=[null,null,null,null];blocks=[];sel=null;userEdited=false;histReset();
   if(d){try{const p=findBall(d,w,h,sc,pt,ku);slots=p.slots;
     if(p.turn>=0&&slots[p.turn]){ball={x:slots[p.turn].x,y:slots[p.turn].y};
       // スクショにゲームの縦横ガイド線が写っていれば、その交点も使って位置をさらに合わせる(縦横そろって見つかり、推定から8px以内のときだけ)
@@ -361,7 +370,7 @@ function autoField(i){
       const r=detectBlocks(d,w,h,tp,y0,y1).filter(o=>o.s>=.5);
       r.forEach(o=>{o.on=o.s>=ONTHR[o.type];o.x/=sc;o.y/=sc;o.tw=0;o.th=0});
       const pitch=150.75*ku;
-      blocks=fillAligned(promote(r,pitch),pitch).filter(b=>b.on).map(b=>({cx:b.x+73*ku,cy:b.y+75.4*ku,type:b.type}))}catch(e){}
+      blocks=fillAligned(promote(r,pitch),pitch).filter(b=>b.on).map(b=>({cx:b.x+73*ku,cy:b.y+75.4*ku,type:b.type}));histReset()}catch(e){}
     draw()},40);
 }
 addEventListener('resize',layout);layout();
